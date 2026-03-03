@@ -13,6 +13,7 @@ import type {
   ScoredQuranText,
   SearchResponse,
   SearchOptions,
+  SearchCounts,
   MorphologyAya,
   WordMap,
   MatchType,
@@ -212,6 +213,40 @@ export type SearchOptions = {
 
 <ResponseField name="fuzzy" type="boolean" optional>
   Enable fuzzy fallback matching. Defaults to `true`. Set to `false` to disable fuzzy search entirely.
+</ResponseField>
+
+### SearchCounts
+
+Match statistics returned by the search function, providing breakdown of results by match type.
+
+```typescript
+export type SearchCounts = {
+  simple: number;
+  lemma: number;
+  root: number;
+  fuzzy: number;
+  total: number;
+};
+```
+
+<ResponseField name="simple" type="number">
+  Number of verses with exact text matches
+</ResponseField>
+
+<ResponseField name="lemma" type="number">
+  Number of verses with lemma-based matches
+</ResponseField>
+
+<ResponseField name="root" type="number">
+  Number of verses with root-based matches
+</ResponseField>
+
+<ResponseField name="fuzzy" type="number">
+  Number of verses with only fuzzy matches
+</ResponseField>
+
+<ResponseField name="total" type="number">
+  Total number of matching verses across all types
 </ResponseField>
 
 ## Morphology types

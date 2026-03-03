@@ -66,8 +66,7 @@
           {
             "group": "Search",
             "pages": [
-              "api/search",
-              "api/simple-search"
+              "api/search"
             ]
           },
           {
