@@ -1,0 +1,122 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "Quran Search Engine",
+  "projectDescription": "A powerful, stateless, UI-agnostic Quran search engine for Arabic text with morphological analysis in TypeScript",
+  "theme": "palm",
+  "primaryColor": "#0D9488",
+  "lightColor": "#14B8A6",
+  "darkColor": "#0F766E",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "concepts/search-architecture",
+              "concepts/scoring-system",
+              "concepts/multi-word-search"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/data-loading",
+              "guides/normalization",
+              "guides/highlighting",
+              "guides/custom-datasets",
+              "guides/pagination"
+            ]
+          },
+          {
+            "group": "Examples",
+            "pages": [
+              "examples/react",
+              "examples/angular",
+              "examples/vanilla-js",
+              "examples/nodejs"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Search",
+            "pages": [
+              "api/search",
+              "api/simple-search"
+            ]
+          },
+          {
+            "group": "Data Loaders",
+            "pages": [
+              "api/load-quran-data",
+              "api/load-morphology",
+              "api/load-word-map"
+            ]
+          },
+          {
+            "group": "Normalization",
+            "pages": [
+              "api/normalize-arabic",
+              "api/remove-tashkeel"
+            ]
+          },
+          {
+            "group": "Highlighting",
+            "pages": [
+              "api/get-highlight-ranges"
+            ]
+          },
+          {
+            "group": "Types",
+            "pages": [
+              "api/types"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "UI-agnostic stateless search engine",
+    "Arabic text normalization and processing",
+    "Morphological analysis with lemma and root matching",
+    "Weighted relevance scoring system",
+    "Multi-word search with AND logic",
+    "UI-agnostic highlight range generation",
+    "TypeScript-first with complete type definitions",
+    "Fuzzy search fallback with Fuse.js",
+    "Pagination support",
+    "Custom dataset compatibility"
+  ],
+  "publicApiSurface": [
+    "search()",
+    "loadQuranData()",
+    "loadMorphology()",
+    "loadWordMap()",
+    "normalizeArabic()",
+    "removeTashkeel()",
+    "getHighlightRanges()",
+    "QuranText",
+    "ScoredQuranText",
+    "SearchResponse",
+    "SearchOptions",
+    "MorphologyAya",
+    "WordMap",
+    "MatchType",
+    "HighlightRange",
+    "PaginationOptions"
+  ]
+}
