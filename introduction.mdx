@@ -1,0 +1,92 @@
+---
+title: Quran Search Engine
+description: A powerful, stateless, and pure TypeScript search engine for the Quran with Arabic normalization, lemma and root matching, and UI-agnostic highlighting.
+---
+
+## Stateless Quran search for modern applications
+
+A UI-agnostic Quran (Qur'an) search engine for Arabic text in pure TypeScript. Built to be stateless, deterministic, and strongly typed.
+
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Get started with a working search example in minutes
+  </Card>
+  <Card title="Installation" icon="download" href="/installation">
+    Install via npm, yarn, or pnpm
+  </Card>
+  <Card title="API Reference" icon="code" href="/api/search">
+    Explore the complete API documentation
+  </Card>
+  <Card title="GitHub" icon="github" href="https://github.com/adelpro/quran-search-engine">
+    View source code and contribute
+  </Card>
+</CardGroup>
+
+## Why this library
+
+Most Quran search solutions are tightly coupled to a UI, server-bound or stateful, hard to customize or extend, and weakly typed.
+
+**quran-search-engine** is designed to be:
+
+- **UI-agnostic** - Works with React, Vue, React Native, Node, or vanilla JavaScript
+- **Fully client-side or server-side** - No server required, runs anywhere JavaScript runs
+- **Stateless and deterministic** - Pure functions, no side effects
+- **TypeScript-first** - Strongly typed with full type inference
+
+You control the data, rendering, and persistence.
+
+## Key features
+
+### Arabic normalization
+
+Unify Arabic text variations for consistent search results. Handles alef variants, tashkeel removal, and text standardization.
+
+### Exact text search
+
+Fast, deterministic matching against normalized Arabic text.
+
+### Lemma and root matching
+
+Linguistic search using morphology data from Quranic Arabic Corpus v4.0. Match words by their lemma (dictionary form) or trilateral root.
+
+### UI-agnostic highlighting
+
+Get highlight ranges as pure data structures. No HTML injection, no framework lock-in. You control the rendering.
+
+## Search scoring
+
+Results are scored based on match quality:
+
+| Match type | Score per hit        |
+| ---------- | -------------------- |
+| Exact      | +3                   |
+| Lemma      | +2                   |
+| Root       | +1                   |
+| Fuzzy      | +0.5 (fallback only) |
+
+<Note>
+Fuzzy matching (powered by Fuse.js) is only used as a fallback when no exact, lemma, or root matches are found.
+</Note>
+
+## Multi-word search with AND logic
+
+All query tokens are combined with AND logic. Results must match every token via exact, lemma, root, or fuzzy matching.
+
+```typescript
+const response = search('الله الرحمن', quranData, morphologyMap, wordMap, {
+  lemma: true,
+  root: true,
+});
+// Results contain verses that match BOTH "الله" AND "الرحمن"
+```
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install the library in your project
+  </Card>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Build your first search in 5 minutes
+  </Card>
+</CardGroup>

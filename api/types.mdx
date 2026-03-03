@@ -1,0 +1,422 @@
+---
+title: TypeScript types
+description: Type definitions for the Quran Search Engine library
+---
+
+## Overview
+
+All types are exported from `quran-search-engine` and provide full TypeScript support for search operations, highlighting, and data structures.
+
+```typescript
+import type {
+  QuranText,
+  ScoredQuranText,
+  SearchResponse,
+  SearchOptions,
+  MorphologyAya,
+  WordMap,
+  MatchType,
+  HighlightRange,
+  PaginationOptions,
+} from 'quran-search-engine';
+```
+
+## Core types
+
+### QuranText
+
+Represents a single verse in the Quran dataset. This is the input type for search operations.
+
+```typescript
+export type QuranText = {
+  sura_id: number;
+  aya_id_display: string;
+  uthmani: string;
+  gid: number;
+  aya_id: number;
+  page_id: number;
+  juz_id: number;
+  standard: string;
+  standard_full: string;
+  sura_name: string;
+  sura_name_en: string;
+  sura_name_romanization: string;
+};
+```
+
+<ResponseField name="gid" type="number">
+  Unique global verse identifier (1-6236)
+</ResponseField>
+
+<ResponseField name="sura_id" type="number">
+  Chapter number (1-114)
+</ResponseField>
+
+<ResponseField name="aya_id" type="number">
+  Verse number within the chapter
+</ResponseField>
+
+<ResponseField name="aya_id_display" type="string">
+  Formatted verse identifier for display (e.g., "1:1")
+</ResponseField>
+
+<ResponseField name="uthmani" type="string">
+  Verse text in Uthmani script with diacritics (commonly used for display and highlighting)
+</ResponseField>
+
+<ResponseField name="standard" type="string">
+  Verse text in standard Arabic script (used for exact text matching)
+</ResponseField>
+
+<ResponseField name="standard_full" type="string">
+  Full verse text including Bismillah where applicable
+</ResponseField>
+
+<ResponseField name="page_id" type="number">
+  Page number in the Mushaf
+</ResponseField>
+
+<ResponseField name="juz_id" type="number">
+  Juz (part) number (1-30)
+</ResponseField>
+
+<ResponseField name="sura_name" type="string">
+  Chapter name in Arabic
+</ResponseField>
+
+<ResponseField name="sura_name_en" type="string">
+  Chapter name in English
+</ResponseField>
+
+<ResponseField name="sura_name_romanization" type="string">
+  Romanized chapter name
+</ResponseField>
+
+### ScoredQuranText
+
+Extends `QuranText` with search scoring and highlighting metadata. This is the type returned in search results.
+
+```typescript
+export type ScoredQuranText = QuranText & {
+  matchScore: number;
+  matchType: MatchType;
+  matchedTokens: string[];
+  tokenTypes?: Record<string, MatchType>;
+};
+```
+
+<ResponseField name="matchScore" type="number">
+  Total score for this verse based on match quality:
+  - Exact matches: +3 per token
+  - Lemma matches: +2 per token
+  - Root matches: +1 per token
+  - Fuzzy matches: +0.5 per token
+</ResponseField>
+
+<ResponseField name="matchType" type="MatchType">
+  The best overall match type for this verse: `'exact'`, `'lemma'`, `'root'`, `'fuzzy'`, or `'none'`
+</ResponseField>
+
+<ResponseField name="matchedTokens" type="string[]">
+  Deduplicated array of query tokens that matched in this verse (used for highlighting)
+</ResponseField>
+
+<ResponseField name="tokenTypes" type="Record<string, MatchType>" optional>
+  Optional mapping of each matched token to its match type (used for match-type-specific highlighting)
+</ResponseField>
+
+### SearchResponse
+
+The complete response object returned by the `search()` function.
+
+```typescript
+export type SearchResponse = {
+  results: ScoredQuranText[];
+  counts: SearchCounts;
+  pagination: {
+    totalResults: number;
+    totalPages: number;
+    currentPage: number;
+    limit: number;
+  };
+};
+```
+
+<ResponseField name="results" type="ScoredQuranText[]">
+  Array of matching verses, sorted by match score (highest first)
+</ResponseField>
+
+<ResponseField name="counts" type="SearchCounts">
+  Match statistics by type
+
+  <ResponseField name="simple" type="number">
+    Number of exact text matches
+  </ResponseField>
+
+  <ResponseField name="lemma" type="number">
+    Number of lemma matches
+  </ResponseField>
+
+  <ResponseField name="root" type="number">
+    Number of root matches
+  </ResponseField>
+
+  <ResponseField name="fuzzy" type="number">
+    Number of fuzzy matches
+  </ResponseField>
+
+  <ResponseField name="total" type="number">
+    Total number of matches across all types
+  </ResponseField>
+</ResponseField>
+
+<ResponseField name="pagination" type="object">
+  Pagination metadata
+
+  <ResponseField name="totalResults" type="number">
+    Total number of matching verses
+  </ResponseField>
+
+  <ResponseField name="totalPages" type="number">
+    Total number of pages based on limit
+  </ResponseField>
+
+  <ResponseField name="currentPage" type="number">
+    Current page number (1-based)
+  </ResponseField>
+
+  <ResponseField name="limit" type="number">
+    Number of results per page
+  </ResponseField>
+</ResponseField>
+
+### SearchOptions
+
+Configuration options for search behavior.
+
+```typescript
+export type SearchOptions = {
+  lemma: boolean;
+  root: boolean;
+  fuzzy?: boolean;
+};
+```
+
+<ResponseField name="lemma" type="boolean" required>
+  Enable lemma-based matching (requires morphology data and word map)
+</ResponseField>
+
+<ResponseField name="root" type="boolean" required>
+  Enable root-based matching (requires morphology data and word map)
+</ResponseField>
+
+<ResponseField name="fuzzy" type="boolean" optional>
+  Enable fuzzy fallback matching. Defaults to `true`. Set to `false` to disable fuzzy search entirely.
+</ResponseField>
+
+## Morphology types
+
+### MorphologyAya
+
+Morphological data for a single verse, containing lemmas and roots for linguistic matching.
+
+```typescript
+export type MorphologyAya = {
+  gid: number;
+  lemmas: string[];
+  roots: string[];
+};
+```
+
+<ResponseField name="gid" type="number">
+  Global verse identifier matching `QuranText.gid`
+</ResponseField>
+
+<ResponseField name="lemmas" type="string[]">
+  Array of normalized lemma forms for all words in the verse
+</ResponseField>
+
+<ResponseField name="roots" type="string[]">
+  Array of Arabic roots for all words in the verse
+</ResponseField>
+
+### WordMap
+
+Dictionary mapping normalized query tokens to their canonical lemma and root forms.
+
+```typescript
+export type WordMap = {
+  [key: string]: {
+    lemma?: string;
+    root?: string;
+  };
+};
+```
+
+<ResponseField name="[key: string]" type="object">
+  Normalized token as key
+
+  <ResponseField name="lemma" type="string" optional>
+    Canonical lemma form of the token
+  </ResponseField>
+
+  <ResponseField name="root" type="string" optional>
+    Arabic root of the token
+  </ResponseField>
+</ResponseField>
+
+**Example:**
+```typescript
+const wordMap: WordMap = await loadWordMap();
+// wordMap['الله'] => { lemma: 'الله', root: 'ا ل ه' }
+```
+
+## Match types
+
+### MatchType
+
+Enumeration of possible match types for search results.
+
+```typescript
+export type MatchType = 'exact' | 'lemma' | 'root' | 'fuzzy' | 'none';
+```
+
+<ResponseField name="'exact'" type="literal">
+  Direct text match in the verse (highest priority, score: +3)
+</ResponseField>
+
+<ResponseField name="'lemma'" type="literal">
+  Lemma-based match using morphological analysis (score: +2)
+</ResponseField>
+
+<ResponseField name="'root'" type="literal">
+  Root-based match using Arabic roots (score: +1)
+</ResponseField>
+
+<ResponseField name="'fuzzy'" type="literal">
+  Fuzzy match fallback when no exact/lemma/root match found (score: +0.5)
+</ResponseField>
+
+<ResponseField name="'none'" type="literal">
+  No match (used internally)
+</ResponseField>
+
+### HighlightRange
+
+Represents a character range to highlight in the text, returned by `getHighlightRanges()`.
+
+```typescript
+export type HighlightRange = {
+  start: number;
+  end: number;
+  token: string;
+  matchType: MatchType;
+};
+```
+
+<ResponseField name="start" type="number">
+  Starting character index (0-based, inclusive)
+</ResponseField>
+
+<ResponseField name="end" type="number">
+  Ending character index (0-based, exclusive)
+</ResponseField>
+
+<ResponseField name="token" type="string">
+  The original query token that matched this range
+</ResponseField>
+
+<ResponseField name="matchType" type="MatchType">
+  The type of match for this range
+</ResponseField>
+
+## Pagination types
+
+### PaginationOptions
+
+Options for paginating search results.
+
+```typescript
+export type PaginationOptions = {
+  page?: number;
+  limit?: number;
+};
+```
+
+<ResponseField name="page" type="number" optional>
+  Page number to retrieve (1-based). Defaults to `1`.
+</ResponseField>
+
+<ResponseField name="limit" type="number" optional>
+  Number of results per page. Defaults to `10`.
+</ResponseField>
+
+**Example:**
+```typescript
+const response = search(
+  'الله الرحمن',
+  quranData,
+  morphologyMap,
+  wordMap,
+  { lemma: true, root: true },
+  { page: 2, limit: 20 } // Get page 2 with 20 results per page
+);
+```
+
+## Custom dataset types
+
+### VerseInput
+
+Minimal interface required for custom verse datasets.
+
+```typescript
+export type VerseInput = {
+  gid: number;
+  uthmani: string;
+  standard: string;
+};
+```
+
+<ResponseField name="gid" type="number" required>
+  Unique verse identifier (used to join with morphology data)
+</ResponseField>
+
+<ResponseField name="uthmani" type="string" required>
+  Verse text with diacritics (used for fuzzy fallback and highlighting)
+</ResponseField>
+
+<ResponseField name="standard" type="string" required>
+  Verse text in standard form (used for exact text matching)
+</ResponseField>
+
+**Custom dataset example:**
+
+```typescript
+import { search, type VerseInput, type WordMap, type MorphologyAya } from 'quran-search-engine';
+
+type MyVerse = VerseInput & {
+  sura: number;
+  aya: number;
+  translation_en?: string;
+};
+
+const myQuranData: MyVerse[] = [
+  {
+    gid: 1,
+    standard: 'بسم الله الرحمن الرحيم',
+    uthmani: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+    sura: 1,
+    aya: 1,
+    translation_en: 'In the name of Allah, the Entirely Merciful, the Especially Merciful.',
+  },
+];
+
+const morphologyMap = new Map<number, MorphologyAya>();
+const wordMap: WordMap = {};
+
+const response = search('الله الرحمن', myQuranData, morphologyMap, wordMap, {
+  lemma: false,
+  root: false,
+});
+// response.results[0] => { gid: 1, sura: 1, aya: 1, matchType: 'exact', matchScore: 6, ... }
+```

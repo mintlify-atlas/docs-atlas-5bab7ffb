@@ -1,0 +1,174 @@
+---
+title: simpleSearch()
+description: Fast, lightweight text search using exact token matching with AND logic.
+---
+
+## Signature
+
+```typescript
+function simpleSearch<T extends Record<string, unknown>>(
+  items: T[],
+  query: string,
+  searchField: keyof T,
+): T[]
+```
+
+## Description
+
+Performs a simple text-based search that filters items where all query tokens are present in the specified field. Uses Arabic normalization and exact substring matching with AND logic.
+
+This is a lightweight alternative when you don't need morphological analysis or scoring.
+
+## Parameters
+
+<ParamField path="items" type="T[]" required>
+  Array of items to search. Can be any object type with string-compatible fields.
+</ParamField>
+
+<ParamField path="query" type="string" required>
+  The search query. Non-Arabic characters (outside the Unicode range U+0600-U+06FF) are automatically stripped.
+</ParamField>
+
+<ParamField path="searchField" type="keyof T" required>
+  The field name to search within. This field's value will be converted to a string and normalized before matching.
+</ParamField>
+
+## Returns
+
+<ResponseField name="T[]" type="array">
+  Array of items where all query tokens are found in the specified field. Results are not scored or sorted.
+</ResponseField>
+
+## Behavior
+
+1. Query is cleaned by removing non-Arabic characters
+2. Query is normalized using `normalizeArabic()`
+3. Query is split by whitespace into tokens
+4. Each item's `searchField` value is normalized
+5. Items are filtered using AND logic: all tokens must be present
+6. Returns empty array if query is empty after cleaning
+
+## Examples
+
+### Basic usage with Quran data
+
+```typescript
+import { simpleSearch, loadQuranData } from 'quran-search-engine';
+
+const quranData = await loadQuranData();
+
+const results = simpleSearch(
+  quranData,
+  'الله الرحمن',
+  'standard'
+);
+
+console.log(results.length);
+// Returns verses containing both 'الله' and 'الرحمن'
+```
+
+### Search custom objects
+
+```typescript
+import { simpleSearch } from 'quran-search-engine';
+
+type Book = {
+  id: number;
+  title: string;
+  content: string;
+};
+
+const books: Book[] = [
+  { id: 1, title: 'كتاب الصلاة', content: 'محتوى عن الصلاة والزكاة' },
+  { id: 2, title: 'كتاب الصيام', content: 'محتوى عن الصيام' },
+];
+
+const results = simpleSearch(books, 'الصلاة الزكاة', 'content');
+
+console.log(results);
+// Output: [{ id: 1, title: 'كتاب الصلاة', content: 'محتوى عن الصلاة والزكاة' }]
+```
+
+### Empty query handling
+
+```typescript
+const results = simpleSearch(quranData, '', 'standard');
+
+console.log(results);
+// Output: []
+
+const resultsWithNonArabic = simpleSearch(quranData, '123 @@@ !!!', 'standard');
+
+console.log(resultsWithNonArabic);
+// Output: [] (all non-Arabic characters stripped)
+```
+
+### AND logic demonstration
+
+```typescript
+const data = [
+  { id: 1, text: 'بسم الله الرحمن' },
+  { id: 2, text: 'الحمد لله' },
+  { id: 3, text: 'الله الرحمن الرحيم' },
+];
+
+// Single token
+const single = simpleSearch(data, 'الله', 'text');
+console.log(single.length);
+// Output: 3 (all contain 'الله')
+
+// Multiple tokens (AND logic)
+const multi = simpleSearch(data, 'الله الرحمن', 'text');
+console.log(multi.length);
+// Output: 2 (only items 1 and 3 contain both tokens)
+```
+
+## Comparison with `search()`
+
+| Feature | `simpleSearch()` | `search()` |
+|---------|------------------|------------|
+| Morphological matching | No | Yes (lemma/root) |
+| Fuzzy matching | No | Yes (optional) |
+| Scoring | No | Yes |
+| Pagination | No | Yes |
+| Performance | Faster | Slower |
+| Return type | Original items | Scored items |
+| Dependencies | None | Requires morphologyMap, wordMap |
+
+## Use cases
+
+- Quick filtering without linguistic analysis
+- Building custom search with your own scoring
+- Searching non-Quran Arabic text
+- When morphology data is unavailable
+- Performance-critical scenarios with large datasets
+
+## Custom implementation
+
+If you need similar functionality with custom normalization:
+
+```typescript
+import { normalizeArabic } from 'quran-search-engine';
+
+function containsAllTokens(value: string, query: string): boolean {
+  const normalizedQuery = normalizeArabic(query);
+  if (!normalizedQuery) return false;
+
+  const tokens = normalizedQuery.split(/\s+/);
+  const normalizedValue = normalizeArabic(value);
+  return tokens.every((token) => normalizedValue.includes(token));
+}
+
+// Usage
+const match = containsAllTokens('بسم الله الرحمن', 'الله الرحمن');
+console.log(match); // true
+```
+
+## Notes
+
+- Uses `normalizeArabic()` for consistent matching
+- Non-Arabic characters are stripped using regex `/[^\u0600-\u06FF\s]+/g`
+- Field values are converted to strings using `String()`
+- Results maintain original item structure (no additional metadata)
+- No duplicate removal (items matched once are returned once)
+- Order of results matches order in input array

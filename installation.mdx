@@ -1,0 +1,98 @@
+---
+title: Installation
+description: Install quran-search-engine using npm, yarn, or pnpm.
+---
+
+## Package manager installation
+
+Install `quran-search-engine` using your preferred package manager:
+
+<CodeGroup>
+
+```bash npm
+npm install quran-search-engine
+```
+
+```bash yarn
+yarn add quran-search-engine
+```
+
+```bash pnpm
+pnpm install quran-search-engine
+```
+
+</CodeGroup>
+
+<Tip>
+This project uses **pnpm** as the default package manager for optimal performance, caching, and workspace management. pnpm provides faster installs, efficient disk usage, better workspace support, and strict dependency resolution.
+</Tip>
+
+## Package information
+
+- **Package name**: `quran-search-engine`
+- **Latest version**: `0.1.5`
+- **License**: MIT
+- **TypeScript**: Full TypeScript support with type definitions included
+
+## Module formats
+
+The package supports both CommonJS and ESM:
+
+```json
+{
+  "main": "./dist/index.js",      // CommonJS
+  "module": "./dist/index.mjs",   // ESM
+  "types": "./dist/index.d.ts"    // TypeScript definitions
+}
+```
+
+## Import examples
+
+<CodeGroup>
+
+```typescript TypeScript (ESM)
+import {
+  search,
+  loadQuranData,
+  loadMorphology,
+  loadWordMap,
+  type SearchResponse,
+} from 'quran-search-engine';
+```
+
+```javascript JavaScript (ESM)
+import { search, loadQuranData, loadMorphology, loadWordMap } from 'quran-search-engine';
+```
+
+```javascript CommonJS
+const { search, loadQuranData, loadMorphology, loadWordMap } = require('quran-search-engine');
+```
+
+</CodeGroup>
+
+## Requirements
+
+- **Node.js**: 18+ (for async/await support)
+- **TypeScript**: 5.0+ (if using TypeScript)
+
+<Note>
+The library works in both browser and Node.js environments. Examples in the documentation assume an async context (Node 18+, ESM, or browser).
+</Note>
+
+## Verify installation
+
+After installation, verify the package is working:
+
+```typescript
+import { loadQuranData } from 'quran-search-engine';
+
+const quranData = await loadQuranData();
+console.log(`Loaded ${quranData.length} verses`);
+// Expected output: Loaded 6236 verses
+```
+
+## Next steps
+
+<Card title="Quick start" icon="rocket" href="/quickstart">
+  Build your first search in 5 minutes
+</Card>

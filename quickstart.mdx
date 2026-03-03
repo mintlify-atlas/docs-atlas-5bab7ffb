@@ -1,80 +1,165 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick start"
+description: "Get started with quran-search-engine in minutes"
 ---
 
-## Get started in three steps
+<Steps>
+  <Step title="Install the package">
+    Complete the [installation](/installation) to add quran-search-engine to your project.
+  </Step>
 
-Get your documentation site running locally and make your first customization.
+  <Step title="Load the data">
+    Load the Quran dataset, morphology map, and word map at app startup:
 
-### Step 1: Set up your local environment
+    <CodeGroup>
+    ```ts TypeScript
+    import {
+      search,
+      loadMorphology,
+      loadQuranData,
+      loadWordMap,
+      type SearchResponse,
+    } from 'quran-search-engine';
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    const [quranData, morphologyMap, wordMap] = await Promise.all([
+      loadQuranData(),
+      loadMorphology(),
+      loadWordMap(),
+    ]);
+    // Example output:
+    // quranData.length => 6236
+    // morphologyMap.size => 6236
+    // Object.keys(wordMap).length => (depends on dataset)
+    ```
 
-### Step 2: Deploy your changes
+    ```js JavaScript
+    import { search, loadMorphology, loadQuranData, loadWordMap } from 'quran-search-engine';
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    const [quranData, morphologyMap, wordMap] = await Promise.all([
+      loadQuranData(),
+      loadMorphology(),
+      loadWordMap(),
+    ]);
+    ```
+    </CodeGroup>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    <Note>Examples assume an async context (Node 18+, ESM, or browser).</Note>
+  </Step>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+  <Step title="Perform a search">
+    Use the `search` function with your query and loaded data:
 
-### Step 3: Go live
+    <CodeGroup>
+    ```ts TypeScript
+    const response: SearchResponse = search('الله الرحمن', quranData, morphologyMap, wordMap, {
+      lemma: true,
+      root: true,
+    });
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    response.results.forEach((v) => {
+      console.log(v.sura_id, v.aya_id, v.matchType, v.matchScore);
+    });
+    // Example output:
+    // 1 1 exact 6
+    // 1 3 lemma 4
+    ```
+
+    ```js JavaScript
+    const response = search('الله الرحمن', quranData, morphologyMap, wordMap, {
+      lemma: true,
+      root: true,
+    });
+
+    console.log(response.results[0]);
+    // Example output (shape):
+    // { gid: 1, matchType: 'exact', matchScore: 6, matchedTokens: ['...'], ... }
+    ```
+    </CodeGroup>
+  </Step>
+</Steps>
+
+## Search options
+
+The `search` function accepts the following options to control matching behavior:
+
+| Option | Type | Description |
+| ------ | ---- | ----------- |
+| `lemma` | `boolean` | Enable lemma-based matching (morphological analysis) |
+| `root` | `boolean` | Enable root-based matching (word etymology) |
+| `fuzzy` | `boolean` | Enable fuzzy fallback matching (optional, defaults to true) |
+
+### Match scoring
+
+Each match type has a different score weight:
+
+| Match type | Score per hit |
+| ---------- | ------------- |
+| Exact      | +3            |
+| Lemma      | +2            |
+| Root       | +1            |
+| Fuzzy      | +0.5 (fallback only) |
+
+## Pagination
+
+Control the number of results returned using pagination options:
+
+```ts
+const response = search(
+  'الله الرحمن',
+  quranData,
+  morphologyMap,
+  wordMap,
+  { lemma: true, root: true },
+  { page: 1, limit: 10 },
+);
+```
+
+The response includes pagination metadata:
+
+```ts
+response.pagination
+// => { totalResults: 42, totalPages: 5, currentPage: 1, limit: 10 }
+```
+
+## Search response structure
+
+The `SearchResponse` object contains:
+
+- **`results`**: Array of `ScoredQuranText` objects with match metadata
+- **`counts`**: Breakdown of matches by type (exact, lemma, root, fuzzy)
+- **`pagination`**: Current page info and total results
+
+Each result includes:
+
+```ts
+{
+  gid: number;              // Unique verse ID
+  sura_id: number;          // Chapter number
+  aya_id: number;           // Verse number
+  uthmani: string;          // Uthmani script text
+  standard: string;         // Standard Arabic text
+  matchScore: number;       // Total match score
+  matchType: MatchType;     // Best match type ('exact' | 'lemma' | 'root' | 'fuzzy')
+  matchedTokens: string[];  // Tokens that matched (for highlighting)
+  // ... additional fields
+}
+```
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card
+    title="Search API"
+    icon="magnifying-glass"
+    href="/api/search"
+  >
+    Explore all search options and advanced features
+  </Card>
+  <Card
+    title="Highlighting"
+    icon="highlighter"
+    href="/guides/highlighting"
+  >
+    Learn how to highlight matched text in your UI
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

@@ -1,0 +1,135 @@
+---
+title: loadQuranData()
+description: Lazily loads the Quran text data with code splitting support
+---
+
+## Overview
+
+Lazily loads the Quran text data. This dataset is loaded asynchronously to avoid increasing the initial bundle size.
+
+## Signature
+
+```ts
+export const loadQuranData = async (): Promise<QuranText[]>
+```
+
+## Return value
+
+<ResponseField name="Promise<QuranText[]>" type="Promise">
+  A Promise that resolves to an array of QuranText objects. Each object represents a single verse from the Quran with metadata.
+</ResponseField>
+
+### QuranText structure
+
+Each verse in the returned array contains:
+
+<ResponseField name="gid" type="number">
+  Global unique identifier for the verse
+</ResponseField>
+
+<ResponseField name="sura_id" type="number">
+  Chapter (Surah) number (1-114)
+</ResponseField>
+
+<ResponseField name="aya_id" type="number">
+  Verse (Ayah) number within the chapter
+</ResponseField>
+
+<ResponseField name="aya_id_display" type="string">
+  Display-formatted verse identifier
+</ResponseField>
+
+<ResponseField name="uthmani" type="string">
+  Quranic text in Uthmani script with diacritics (tashkeel)
+</ResponseField>
+
+<ResponseField name="standard" type="string">
+  Quranic text in standard Arabic script
+</ResponseField>
+
+<ResponseField name="standard_full" type="string">
+  Full standard text including Bismillah
+</ResponseField>
+
+<ResponseField name="page_id" type="number">
+  Page number in the Mushaf
+</ResponseField>
+
+<ResponseField name="juz_id" type="number">
+  Juz (part) number (1-30)
+</ResponseField>
+
+<ResponseField name="sura_name" type="string">
+  Chapter name in Arabic
+</ResponseField>
+
+<ResponseField name="sura_name_en" type="string">
+  Chapter name in English
+</ResponseField>
+
+<ResponseField name="sura_name_romanization" type="string">
+  Romanized chapter name
+</ResponseField>
+
+## Example
+
+```ts
+import { loadQuranData, type QuranText } from 'quran-search-engine';
+
+const quranData: QuranText[] = await loadQuranData();
+
+// Total verses in the Quran
+console.log(quranData.length); // => 6236
+
+// First verse (Al-Fatiha 1:1)
+console.log(quranData[0]);
+// => {
+//   gid: 1,
+//   sura_id: 1,
+//   aya_id: 1,
+//   uthmani: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+//   standard: 'بسم الله الرحمن الرحيم',
+//   ...
+// }
+```
+
+## Usage with search
+
+Load once at application startup, then reuse across multiple searches:
+
+```ts
+import {
+  search,
+  loadQuranData,
+  loadMorphology,
+  loadWordMap,
+} from 'quran-search-engine';
+
+const [quranData, morphologyMap, wordMap] = await Promise.all([
+  loadQuranData(),
+  loadMorphology(),
+  loadWordMap(),
+]);
+
+const response = search('الله الرحمن', quranData, morphologyMap, wordMap, {
+  lemma: true,
+  root: true,
+});
+```
+
+## Data source
+
+The Quran text data comes from Quranic Arabic Corpus v4.0: https://corpus.quran.com
+
+## Error handling
+
+Throws an error if the data file cannot be loaded:
+
+```ts
+try {
+  const quranData = await loadQuranData();
+} catch (error) {
+  console.error('Failed to load Quran data:', error);
+  // Error: Could not load Quran data. Ensure src/data/quran.json exists.
+}
+```
